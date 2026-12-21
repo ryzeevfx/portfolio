@@ -1112,6 +1112,7 @@ body.screentone-bg { background-image: none; }
   'use strict';
   const root = document.getElementById('rz-intro2');
   if (!root) return;
+  window.__rzIntroPristine = root.outerHTML;
   const old = document.getElementById('rz-intro'); if (old) old.remove();
   const kill = () => { root.remove(); try { if (typeof rzFxEndIntro === 'function') rzFxEndIntro(); } catch (e) {} };
   if (window.RZ_LITE) {
@@ -7462,7 +7463,7 @@ Now, in 2026, I'm exploring Spine 2D to further develop my 2D animation skills a
         }
       });
 
-      let htmlString = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+      let htmlString = '<!DOCTYPE html>\n' + ((window.rzCleanSource && window.rzCleanSource()) || clonedDoc.outerHTML);
       htmlString = htmlString.replace(
         /const DEFAULT_SITE_CONFIG = \{[\s\S]*?\};/,
         `const DEFAULT_SITE_CONFIG = ${JSON.stringify(SITE_CONFIG, null, 2)};`
@@ -10024,6 +10025,30 @@ restoreMobileNavSpans();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStudioRZ);
   else initStudioRZ();
 })();
+</script>
+
+<script id="rz-snap">
+/* the page as it was written, before the design patches below change it: used by EXPORT so the saved file stays clean */
+window.__rzSnap = document.documentElement.outerHTML;
+window.rzCleanSource = function () {
+  try {
+    var s = window.__rzSnap; if (!s) return null;
+    var mark = '<scr' + 'ipt id="rz-snap">';
+    var cut = s.lastIndexOf(mark); if (cut < 0) return null;
+    s = s.slice(0, cut);
+    var self = document.getElementById('rz-snap');
+    if (window.__rzIntroPristine) {
+      if (s.indexOf('<div id="rz-intro2"') >= 0) s = s.replace(/<div id="rz-intro2"[\s\S]*?(?=<script id="rz-intro2-js")/, function () { return window.__rzIntroPristine + '\n'; });
+      else s = s.replace('<script id="rz-intro2-js">', function (m) { return window.__rzIntroPristine + '\n' + m; });
+    }
+    s = s.replace(/<html([^>]*?)class="([^"]*)"/, function (m, a, c) { return '<html' + a + 'class="' + c.replace(/\brz-lite\b/g, '').replace(/\s+/g, ' ').trim() + '"'; });
+    var parts = [self.outerHTML];
+    document.querySelectorAll('style[id^="rz-"], script[id^="rz-"]').forEach(function (el) {
+      if (el !== self && (self.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) parts.push(el.outerHTML);
+    });
+    return s + parts.join('\n') + '\n</body></html>';
+  } catch (e) { return null; }
+};
 </script>
 
 <style id="rz-v3-style">

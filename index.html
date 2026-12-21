@@ -1,5 +1,49 @@
 <!DOCTYPE html>
-<html lang="en" class="dark"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<html lang="en" class="dark"><head>
+<!-- ================= RZ LITE — phones & tablets get a light version (PC untouched) ================= -->
+<script id="rz-lite-js">
+(function () {
+  try {
+    var q = function (s) { return window.matchMedia && window.matchMedia(s).matches; };
+    var forced = /[?&]lite=(1|0)/.exec(location.search);
+    var lite = forced ? forced[1] === '1' : (q('(max-width: 820px)') || q('(hover: none) and (pointer: coarse)'));
+    window.RZ_LITE = !!lite;
+    if (!lite) return;
+    document.documentElement.classList.add('rz-lite');
+    // every effect that already has a "reduced motion" path (page transition, project dive...) takes it on phones
+    var mm = window.matchMedia.bind(window);
+    window.matchMedia = function (s) {
+      if (/prefers-reduced-motion:\s*reduce/.test(String(s))) {
+        return { matches: true, media: s, onchange: null, addListener: function () {}, removeListener: function () {},
+                 addEventListener: function () {}, removeEventListener: function () {}, dispatchEvent: function () { return false; } };
+      }
+      return mm(s);
+    };
+  } catch (e) { window.RZ_LITE = false; }
+})();
+</script>
+<style id="rz-lite-style">
+/* simple intro */
+html.rz-lite #rz-intro2.lite { display: flex; align-items: center; justify-content: center; }
+html.rz-lite .ri-lite { text-align: center; color: #f4f2ec; font-family: 'Syne', sans-serif; font-weight: 800; line-height: .86; letter-spacing: -.03em; }
+html.rz-lite .ri-lite .l1 { font-size: 19vw; animation: riLiteUp .5s cubic-bezier(.2,.9,.2,1) both; }
+html.rz-lite .ri-lite .l2 { font-size: 19vw; color: transparent; -webkit-text-stroke: 1.5px #f4f2ec; animation: riLiteUp .5s cubic-bezier(.2,.9,.2,1) .12s both; }
+html.rz-lite .ri-lite i { display: block; height: 3px; width: 0; margin: 16px auto 0; background: #f4f2ec; animation: riLiteW .55s cubic-bezier(.7,0,.2,1) .3s forwards; }
+@keyframes riLiteUp { from { clip-path: inset(100% 0 0 0); transform: translateY(.2em); } to { clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes riLiteW { to { width: 40vw; } }
+/* background: same look, frozen (no full-screen layers animating behind every scroll) */
+html.rz-lite #manga-bg-layer > *, html.rz-lite .manga-halftone-drift, html.rz-lite .cinematic-scanline { animation: none !important; transition: none !important; }
+html.rz-lite .rzb-lines, html.rz-lite .rzb-spot, html.rz-lite .manga-bg-speedlines, html.rz-lite .manga-ambient-kanji { display: none !important; }
+/* project cards: same picture, no blending layers */
+html.rz-lite .rzk-tone { mix-blend-mode: normal !important; }
+html.rz-lite .rzk-speed, html.rz-lite .rzk-sfx { display: none !important; }
+html.rz-lite .rzk-media img { transition: none !important; }
+/* overlays: no live blur behind */
+html.rz-lite #work-modal.rzm { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(0,0,0,.92) !important; }
+html.rz-lite [class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+</style>
+
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RYZEEVFX — Portfolio</title>
@@ -626,6 +670,7 @@
       display: none !important;
     }
 
+
   
     
 
@@ -1069,6 +1114,15 @@ body.screentone-bg { background-image: none; }
   if (!root) return;
   const old = document.getElementById('rz-intro'); if (old) old.remove();
   const kill = () => { root.remove(); try { if (typeof rzFxEndIntro === 'function') rzFxEndIntro(); } catch (e) {} };
+  if (window.RZ_LITE) {
+    root.className = 'lite';
+    root.innerHTML = '<div class="ri-lite" aria-hidden="true"><div class="l1">RYZEE</div><div class="l2">VFX</div><i></i></div>';
+    let gone = false;
+    const out = () => { if (gone) return; gone = true; root.style.transition = 'opacity .35s ease'; root.style.opacity = '0'; setTimeout(kill, 380); };
+    root.addEventListener('click', out);
+    setTimeout(out, 1150);
+    return;
+  }
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return kill();
   const $ = (s) => root.querySelector(s);
   const GLYPHS = {"cap": 1760, "g": {"R": {"d": "M78 0V1760H618Q753 1760 822.0 1698.5Q891 1637 914.5 1526.5Q938 1416 938 1267Q938 1123 901.5 1037.0Q865 951 764 918Q847 901 880.5 835.5Q914 770 914 666V0H567V689Q567 766 535.5 784.5Q504 803 434 803V0ZM436 1108H521Q594 1108 594 1267Q594 1370 578.0 1402.0Q562 1434 518 1434H436Z", "w": 976}, "Y": {"d": "M291 0V579L10 1760H359L457 1164L555 1760H903L623 579V0Z", "w": 914}, "Z": {"d": "M32 0V320L435 1436H71V1760H806V1452L396 324H789V0Z", "w": 840}, "E": {"d": "M78 0V1760H782V1420H436V1077H768V746H436V343H805V0Z", "w": 843}, "V": {"d": "M240 0 23 1761H358L487 563L602 1761H937L720 0Z", "w": 961}, "F": {"d": "M78 0V1760H782V1417H432V1137H764V798H432V0Z", "w": 817}, "X": {"d": "M27 0 216 933 66 1761H410L501 1156L582 1761H927L777 933L965 0H609L498 688L384 0Z", "w": 991}}};
@@ -9296,17 +9350,19 @@ restoreMobileNavSpans();
     if (!svg || !RB.W) return;
     const dt = RB.last ? Math.min(64, now - RB.last) : 16;
     RB.last = now;
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const ph = reduce ? 0.6 : (now / RB_WAVE_MS) * Math.PI * 2;
+    const reduce = window.RZ_LITE ? false : (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const ph = (reduce || window.RZ_LITE) ? 0.6 : (now / RB_WAVE_MS) * Math.PI * 2;
+    const redraw = still || !window.RZ_LITE || !RB.flat;
     const s = RB.H / 58;
     const paths = svg.children;
-    if (paths.length >= 3) {
+    if (redraw && paths.length >= 3) {
       paths[0].setAttribute('d', rbD(rbLine(11, 5, ph, s), true) + ' ' + rbD(rbLine(47, 5, ph + 1.1, s, true), false) + ' Z');
       paths[1].setAttribute('d', rbD(rbLine(18, 4.2, ph + 0.15, s), true));
       paths[2].setAttribute('d', rbD(rbLine(40, 4.2, ph + 1.25, s), true));
     }
     const center = $('rz-rb-center');
-    if (center) {
+    if (window.RZ_LITE) RB.flat = true;
+    if (redraw && center) {
       const a = rbLine(18, 4.2, ph + 0.15, s), b = rbLine(40, 4.2, ph + 1.25, s);
       center.setAttribute('d', rbD(a.map((p, i) => [p[0], (p[1] + b[i][1]) / 2]), true));
     }
@@ -9316,7 +9372,7 @@ restoreMobileNavSpans();
       $('rz-rb-tp').setAttribute('startOffset', RB.off.toFixed(2));
     }
   }
-  function rbLoop(now) { rbFrame(now, false); RB.raf = requestAnimationFrame(rbLoop); }
+  function rbLoop(now) { if (window.RZ_LITE && now - (RB.lt || 0) < 33) { RB.raf = requestAnimationFrame(rbLoop); return; } RB.lt = now; rbFrame(now, false); RB.raf = requestAnimationFrame(rbLoop); }
 
   renderTopRandomTicker = function () {
     const track = $('top-ticker-track');
@@ -12577,7 +12633,7 @@ body.paper-mode .rzt-row.is-playing { --bg: #0a0a0a; --fg: #f4f2ec; }
         if (t) t.textContent = mmss(st.cur) + ' / ' + mmss(st.dur);
       } else if (t && w && t.textContent.includes('/')) { t.textContent = w.duration || w.released || ''; wave.style.setProperty('--p', 0); }
     });
-    requestAnimationFrame(tick);
+    if (window.RZ_LITE) setTimeout(() => requestAnimationFrame(tick), 200); else requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 })();
